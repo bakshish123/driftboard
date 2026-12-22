@@ -1,0 +1,15 @@
+{
+  "name": "@driftboard/server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --external:pg-native --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=dist/main.js"
+  },
+  "dependencies": {
+    "@driftboard/core": "*",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
+  }
+}
