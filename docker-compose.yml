@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports: ["8081:8081"]
+    environment:
+      DATABASE_URL: postgres://driftboard:driftboard@db/driftboard
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: driftboard
+      POSTGRES_PASSWORD: driftboard
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "driftboard"]
+      interval: 2s
+      retries: 15
+volumes:
+  data:
