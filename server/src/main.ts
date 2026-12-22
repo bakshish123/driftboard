@@ -1,0 +1,22 @@
+import { createApp } from './server.ts';
+import { MemoryStorage, PostgresStorage } from './storage.ts';
+
+const { DATABASE_URL, PORT = '8081', STATIC_DIR, ALLOWED_ORIGINS = '' } = process.env;
+
+const storage = DATABASE_URL ? await PostgresStorage.open(DATABASE_URL) : new MemoryStorage();
+const app = createApp({
+  storage,
+  ...(STATIC_DIR && { staticDir: STATIC_DIR }),
+  allowedOrigins: ALLOWED_ORIGINS.split(/[\s,]+/).filter(Boolean),
+});
+
+app.http.listen(Number(PORT), () => console.log(`Listening on ${PORT}, storing in ${DATABASE_URL ? 'Postgres' : 'memory'}`));
+
+let stopping = false;
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    if (stopping) return;
+    stopping = true;
+    void app.close().then(() => process.exit(0));
+  });
+}
