@@ -1,0 +1,13 @@
+# Render Blueprint, free plan. Render > New > Blueprint > pick this repo.
+# Without DATABASE_URL boards are kept in memory. After a restart, the first visitor's
+# browser sends its copy back.
+services:
+  - type: web
+    name: driftboard
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://bakshish123.github.io
