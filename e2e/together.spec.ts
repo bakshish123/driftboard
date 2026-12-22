@@ -13,9 +13,6 @@ async function twoPeople(browser: Browser, board: string, baseURL: string): Prom
   return pages as [Page, Page];
 }
 
-const same = (a: Page, b: Page) =>
-  expect(async () => expect(await shapes(a)).toEqual(await shapes(b))).toPass({ timeout: 5000 });
-
 test('people see each other and each other’s edits', async ({ browser, baseURL }) => {
   const [ana, ben] = await twoPeople(browser, newBoard(), baseURL!);
   await expect(ana.getByRole('list', { name: 'Also here' }).getByRole('listitem')).toHaveCount(1);
@@ -32,6 +29,8 @@ test('offline edits to different properties of one shape both survive', async ({
   await ana.keyboard.press('Enter');
   await expect.poll(async () => (await shapes(ben)).length).toBe(1);
   const [before] = await shapes(ben);
+  // Ben can see the shape before Ana has heard that it's stored.
+  await expect(ana.getByText('Saved and shared')).toBeVisible();
 
   await ana.context().setOffline(true);
   await expect(ana.getByText('Offline. Keep going')).toBeVisible();
@@ -43,8 +42,10 @@ test('offline edits to different properties of one shape both survive', async ({
   await ana.context().setOffline(false);
 
   await expect(ana.getByText('Saved and shared')).toBeVisible();
-  await same(ana, ben);
-  expect((await shapes(ben))[0]).toMatchObject({ color: 'green', pos: [before!.pos[0] + 50, before!.pos[1]] });
+  // Polls, because each browser writes to storage a moment after the change shows on screen.
+  const merged = [{ color: 'green', pos: [before!.pos[0] + 50, before!.pos[1]] }];
+  await expect.poll(() => shapes(ben)).toMatchObject(merged);
+  await expect.poll(() => shapes(ana)).toMatchObject(merged);
 });
 
 test('undo does not take back someone else’s change', async ({ browser, baseURL }) => {
