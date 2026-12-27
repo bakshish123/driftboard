@@ -18,8 +18,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck && npm run build -w web
         env:
-          # Repository variable with the sync server's address. Without it boards stay in the visitor's browser.
-          VITE_SERVER_URL: ${{ vars.SERVER_URL || 'none' }}
+          # The sync server on Render. Set the repository variable to use another one, or "none" to keep boards in the browser.
+          VITE_SERVER_URL: ${{ vars.SERVER_URL || 'https://driftboard-bnqk.onrender.com' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: web/dist }
