@@ -177,6 +177,13 @@ describe('server', () => {
     await expect(TestClient.connect(port, 'x', 'a')).rejects.toThrow('404');
   });
 
+  it('accepts its public address when a proxy rewrites the Host header', async () => {
+    const port = await start(new MemoryStorage(), { allowedOrigins: ['https://board.example'] });
+    const host = 'internal:10000';
+    await TestClient.connect(port, 'ok', 'test-board-1', { origin: 'https://board.example', host });
+    await expect(TestClient.connect(port, 'x', 'test-board-1', { origin: 'https://evil.example', host })).rejects.toThrow('403');
+  });
+
   it('does not serve files outside the static folder', async () => {
     const port = await start(new MemoryStorage(), { staticDir: import.meta.dirname });
     const status = async (path: string) => (await fetch(`http://localhost:${port}${path}`)).status;
